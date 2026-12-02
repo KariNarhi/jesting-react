@@ -7,7 +7,7 @@ import "@fontsource/poppins/600.css";
 import "./styles/gta-vi-theme.scss";
 import App from "./App";
 import { Provider } from "react-redux";
-import { store } from "./createStore";
+import { store } from "./store";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

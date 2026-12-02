@@ -2,7 +2,7 @@ import Header from "./components/header";
 import Headline from "./components/headline";
 import SharedButton from "./components/button";
 import ListItem from "./components/listitem";
-import { fetchPosts } from "./actions";
+import { fetchPosts } from "./features/posts/postsSlice";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import type { Person } from "./components/headline";
 import "./app.scss";

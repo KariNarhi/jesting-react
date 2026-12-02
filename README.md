@@ -9,7 +9,7 @@ The app shows a "Get posts" button. Clicking it dispatches the `fetchPosts` thun
 **App**
 
 - [React 19](https://react.dev/) (function components) + [TypeScript](https://www.typescriptlang.org/)
-- [Redux 5](https://redux.js.org/), [react-redux 9](https://react-redux.js.org/) (hooks) and [redux-thunk 3](https://github.com/reduxjs/redux-thunk)
+- [Redux Toolkit 2](https://redux-toolkit.js.org/) (`configureStore`, `createSlice`, `createAsyncThunk`) and [react-redux 9](https://react-redux.js.org/) (hooks)
 - [axios](https://axios-http.com/) for HTTP
 - [Sass](https://sass-lang.com/) for styles, with a GTA VI-inspired "Vice City" theme (`src/styles/gta-vi-theme.scss`, a single portable file) and self-hosted [Fontsource](https://fontsource.org/) fonts (Bebas Neue, Poppins)
 - [Vite](https://vite.dev/) for dev server and bundling
@@ -55,9 +55,8 @@ src/
   App.tsx                  Root component (uses the Redux hooks)
   styles/gta-vi-theme.scss Portable "Vice City" theme: CSS variables + classes, loaded once
   hooks.ts                 Typed useAppSelector / useAppDispatch
-  createStore.ts           App store, thunk middleware, AppDispatch type
-  actions/                 Action types, Post type, fetchPosts thunk
-  reducers/                Root reducer (RootState) and posts reducer
+  store.ts                 Root reducer, setupStore(), app store, RootState / AppDispatch types
+  features/posts/          postsSlice.ts: Post type, fetchPosts thunk, posts reducer
   components/<name>/       index.tsx, styles.scss and a colocated spec
   _integrationTests/       Thunk + store integration test
   setupTests.ts            Vitest setup (jest-dom, test id attribute, cleanup)
@@ -76,14 +75,14 @@ npx vitest run -t "Should emit callback on click event"
 What is covered:
 
 - **Component tests** (`src/components/*/*.spec.tsx`) render each component with React Testing Library and check what appears in the DOM, including the click callback of `SharedButton` and components that render nothing when required props are missing.
-- **Reducer test** (`src/reducers/posts/reducer.spec.ts`) checks the default state and the `GET_POSTS` action.
+- **Reducer test** (`src/features/posts/postsSlice.spec.ts`) checks the default state and the `fetchPosts.fulfilled` / `rejected` actions.
 - **App test** (`src/App.test.tsx`) renders `App` inside a `Provider` with a `testStore` preloaded with posts.
-- **Integration test** (`src/_integrationTests/integration.spec.ts`) mocks the HTTP request with `axios-mock-adapter`, dispatches `fetchPosts` against a real store and asserts on the resulting state.
+- **Integration test** (`src/_integrationTests/integration.spec.ts`) mocks the HTTP request with `axios-mock-adapter`, dispatches `fetchPosts` against a real store and asserts on the resulting state (also when the request fails).
 
 Conventions:
 
 - Elements are selected with `screen.getByTestId(...)`. RTL is configured (in `src/setupTests.ts`) to use the `data-test` attribute instead of `data-testid`, so keep those attributes in the markup.
-- `testStore(initialState)` in `utils/index.ts` creates a real store with the same thunk middleware as the app.
+- `testStore(initialState)` in `utils/index.ts` creates a real store via `setupStore`, so it is configured exactly like the app.
 
 ## History
 

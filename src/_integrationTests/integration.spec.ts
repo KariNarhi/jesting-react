@@ -1,7 +1,7 @@
 import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
 import { testStore } from "../../utils";
-import { fetchPosts } from "../actions";
+import { fetchPosts } from "../features/posts/postsSlice";
 
 // Integration test of the whole flow: dispatch thunk -> (mocked) HTTP -> action -> reducer -> store state.
 describe("fetchPosts action", () => {
@@ -39,5 +39,15 @@ describe("fetchPosts action", () => {
     await store.dispatch(fetchPosts());
 
     expect(store.getState().posts).toEqual(expectedState);
+  });
+
+  test("Store is unchanged when the request fails", async () => {
+    mock.onGet(/posts/).reply(500);
+
+    const store = testStore();
+
+    await store.dispatch(fetchPosts());
+
+    expect(store.getState().posts).toEqual([]);
   });
 });
