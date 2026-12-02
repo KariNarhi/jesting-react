@@ -1,0 +1,14 @@
+// Layout only; the h1 look comes from .app-title in the theme.
+.headline {
+  h1 {
+    margin: 0;
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+    line-height: 1;
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+}

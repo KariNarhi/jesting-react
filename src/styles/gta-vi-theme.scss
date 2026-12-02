@@ -1,0 +1,209 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// GTA VI-inspired "Vice City" theme (portable SCSS, self-contained).
+//
+// Requires: Bebas Neue + Poppins fonts, and class "app-body" on <body>.
+// Works standalone or after Bootstrap 5 (it styles .form-control / .navbar-brand).
+//
+// Load it ONCE, globally (e.g. in your entry file), not from every component:
+//   @use "gta-vi-theme";
+//   @use "gta-vi-theme" with ($magenta: #e91e8c);   // override any !default var
+// Components can then use the CSS variables below, e.g. color: var(--orange).
+//
+// Provides:
+//   :root vars   --deep-violet --purple --magenta --coral-pink --coral --orange
+//                --warm-yellow --font-display --font-body --gradient-sky
+//                --gradient-sunset --gradient-neon --surface-glass
+//                --surface-solid --border-soft --text-muted
+//   Classes      body.app-body, .app-nav (+ .navbar-brand), .app-title,
+//                .form-control.app-input, .btn-suggest, .btn-clear, .app-card
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Configurable palette & fonts ────────────────────────────────────────────
+$deep-violet: #3b146b !default;
+$purple: #7b208f !default;
+$magenta: #c9349b !default;
+$coral-pink: #f36a78 !default;
+$coral: #f87572 !default;
+$orange: #ff9b55 !default;
+$warm-yellow: #ffb458 !default;
+
+$font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif !default;
+$font-body: "Poppins", -apple-system, "Segoe UI", Roboto, sans-serif !default;
+
+// ── Derived values ──────────────────────────────────────────────────────────
+$gradient-sky: linear-gradient(
+  180deg,
+  $deep-violet 0%,
+  $purple 40%,
+  $magenta 75%,
+  $coral-pink 100%
+);
+$gradient-sunset: linear-gradient(90deg, $coral-pink, $orange, $warm-yellow);
+$gradient-neon: linear-gradient(90deg, $magenta, $coral-pink, $orange, $warm-yellow);
+
+$surface-glass: rgba($deep-violet, 0.55);
+$surface-solid: rgba($deep-violet, 0.75);
+$border-soft: rgba(255, 255, 255, 0.14);
+$text-muted: rgba(255, 255, 255, 0.82);
+
+:root {
+  --deep-violet: #{$deep-violet};
+  --purple: #{$purple};
+  --magenta: #{$magenta};
+  --coral-pink: #{$coral-pink};
+  --coral: #{$coral};
+  --orange: #{$orange};
+  --warm-yellow: #{$warm-yellow};
+
+  --font-display: #{$font-display};
+  --font-body: #{$font-body};
+
+  --gradient-sky: #{$gradient-sky};
+  --gradient-sunset: #{$gradient-sunset};
+  --gradient-neon: #{$gradient-neon};
+
+  --surface-glass: #{$surface-glass};
+  --surface-solid: #{$surface-solid};
+  --border-soft: #{$border-soft};
+  --text-muted: #{$text-muted};
+}
+
+// ── Private helpers (no CSS output on their own) ────────────────────────────
+@mixin display-type($size, $spacing) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: 400;
+  letter-spacing: $spacing;
+  text-transform: uppercase;
+}
+
+@mixin gradient-text {
+  background: $gradient-sunset;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: $warm-yellow; // fallback
+}
+
+@mixin focus-ring($alpha: 0.45) {
+  box-shadow: 0 0 0 0.2rem rgba($warm-yellow, $alpha);
+}
+
+// ── Page ────────────────────────────────────────────────────────────────────
+body.app-body {
+  min-height: 100vh;
+  color: #fff;
+  font-family: $font-body;
+  background: $gradient-sky;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+// ── Navbar ──────────────────────────────────────────────────────────────────
+.app-nav {
+  background: $deep-violet;
+  border-bottom: 4px solid transparent;
+  border-image: $gradient-neon 1;
+
+  .navbar-brand {
+    @include display-type(2rem, 0.08em);
+    @include gradient-text;
+  }
+}
+
+// ── Headings ────────────────────────────────────────────────────────────────
+.app-title {
+  @include display-type(3.5rem, 0.06em);
+  text-shadow: 0 3px 0 $deep-violet;
+}
+
+// ── Form inputs ─────────────────────────────────────────────────────────────
+.form-control.app-input {
+  font-family: $font-body;
+  color: #fff;
+  background: $surface-solid;
+  border: 2px solid $magenta;
+  border-radius: 0.5rem;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  &:focus {
+    color: #fff;
+    background: rgba($deep-violet, 0.95);
+    border-color: $warm-yellow;
+    @include focus-ring(0.35);
+  }
+}
+
+// ── Buttons ─────────────────────────────────────────────────────────────────
+.btn-suggest,
+.btn-clear {
+  @include display-type(1.35rem, 0.1em);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-suggest {
+  color: $deep-violet;
+  border: 0;
+  background: $gradient-sunset;
+
+  &:hover,
+  &:focus-visible {
+    color: $deep-violet;
+    filter: brightness(1.08);
+    @include focus-ring;
+  }
+}
+
+.btn-clear {
+  color: $warm-yellow;
+  background: $surface-solid;
+  border: 2px solid $warm-yellow;
+
+  &:hover,
+  &:focus-visible {
+    color: $deep-violet;
+    background: $warm-yellow;
+    border-color: $warm-yellow;
+    @include focus-ring;
+  }
+}
+
+// ── Glass card ──────────────────────────────────────────────────────────────
+.app-card {
+  position: relative;
+  overflow: hidden;
+  background: $surface-glass;
+  border: 1px solid $border-soft;
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  // Gradient accent bar on the left edge
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(180deg, $coral-pink, $orange, $warm-yellow);
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba($warm-yellow, 0.6);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba($warm-yellow, 0.2);
+  }
+}
+
+// ── Accessibility ───────────────────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  .app-card,
+  .btn-suggest,
+  .btn-clear {
+    transition: none;
+  }
+}

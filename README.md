@@ -1,30 +1,94 @@
-# React Redux Unit & Integration Testing with Jest and Enzyme
+# React Redux Unit & Integration Testing
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A small React + Redux + TypeScript app built to demonstrate how to unit-test components and reducers and how to integration-test a Redux thunk end to end.
 
-## Available Scripts
+The app shows a "Get posts" button. Clicking it dispatches the `fetchPosts` thunk, which loads 10 posts from [JSONPlaceholder](https://jsonplaceholder.typicode.com/) into the Redux store; the button is then replaced by the list of posts.
 
-In the project directory, you can run:
+## Tech stack
 
-### `npm start`
+**App**
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- [React 19](https://react.dev/) (function components) + [TypeScript](https://www.typescriptlang.org/)
+- [Redux 5](https://redux.js.org/), [react-redux 9](https://react-redux.js.org/) (hooks) and [redux-thunk 3](https://github.com/reduxjs/redux-thunk)
+- [axios](https://axios-http.com/) for HTTP
+- [Sass](https://sass-lang.com/) for styles, with a GTA VI-inspired "Vice City" theme (`src/styles/gta-vi-theme.scss`, a single portable file) and self-hosted [Fontsource](https://fontsource.org/) fonts (Bebas Neue, Poppins)
+- [Vite](https://vite.dev/) for dev server and bundling
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+**Testing and tooling**
 
-### `npm test`
+- [Vitest](https://vitest.dev/) with jsdom
+- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/), `user-event` and `jest-dom` (the DOM matchers library; despite its name it works with Vitest)
+- [axios-mock-adapter](https://github.com/ctimmerm/axios-mock-adapter) for mocking HTTP in integration tests
+- Vitest `default` + `html` reporters (`@vitest/ui`)
+- ESLint 9 (flat config) with `typescript-eslint`
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting started
 
-### `npm run build`
+Requires Node `^20.19.0` or `>=22.12.0` (Vite's requirement).
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```sh
+npm install
+npm run dev
+```
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+Then open http://localhost:5173.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Scripts
+
+| Script              | What it does                                        |
+| ------------------- | --------------------------------------------------- |
+| `npm run dev`       | Start the Vite dev server (`npm start` is an alias) |
+| `npm run build`     | Type-check with `tsc`, then build into `dist/`      |
+| `npm run preview`   | Serve the production build locally                  |
+| `npm test`          | Run Vitest in watch mode                            |
+| `npm run test:report` | Serve the HTML test report from `test-report/`    |
+| `npm run test:run`  | Run all tests once                                  |
+| `npm run typecheck` | Run the TypeScript compiler without emitting        |
+| `npm run lint`      | Run ESLint                                          |
+
+## Project structure
+
+```
+index.html                 Vite entry, loads src/index.tsx
+src/
+  index.tsx                Mounts <App /> in a react-redux <Provider>
+  App.tsx                  Root component (uses the Redux hooks)
+  styles/gta-vi-theme.scss Portable "Vice City" theme: CSS variables + classes, loaded once
+  hooks.ts                 Typed useAppSelector / useAppDispatch
+  createStore.ts           App store, thunk middleware, AppDispatch type
+  actions/                 Action types, Post type, fetchPosts thunk
+  reducers/                Root reducer (RootState) and posts reducer
+  components/<name>/       index.tsx, styles.scss and a colocated spec
+  _integrationTests/       Thunk + store integration test
+  setupTests.ts            Vitest setup (jest-dom, test id attribute, cleanup)
+utils/index.ts             Test helper: testStore()
+```
+
+## Testing
+
+Run everything once with `npm run test:run`. It prints the default terminal report and also writes an HTML report to `test-report/` (needs `@vitest/ui`); view it with `npm run test:report`. To run a single file or test:
+
+```sh
+npx vitest run src/components/button/button.spec.tsx
+npx vitest run -t "Should emit callback on click event"
+```
+
+What is covered:
+
+- **Component tests** (`src/components/*/*.spec.tsx`) render each component with React Testing Library and check what appears in the DOM, including the click callback of `SharedButton` and components that render nothing when required props are missing.
+- **Reducer test** (`src/reducers/posts/reducer.spec.ts`) checks the default state and the `GET_POSTS` action.
+- **App test** (`src/App.test.tsx`) renders `App` inside a `Provider` with a `testStore` preloaded with posts.
+- **Integration test** (`src/_integrationTests/integration.spec.ts`) mocks the HTTP request with `axios-mock-adapter`, dispatches `fetchPosts` against a real store and asserts on the resulting state.
+
+Conventions:
+
+- Elements are selected with `screen.getByTestId(...)`. RTL is configured (in `src/setupTests.ts`) to use the `data-test` attribute instead of `data-testid`, so keep those attributes in the markup.
+- `testStore(initialState)` in `utils/index.ts` creates a real store with the same thunk middleware as the app.
+
+## History
+
+This project started as a Create React App + Jest + Enzyme (React 16) example, which is why the repository is called `jesting-react`. It has since moved to Vite, Vitest and React Testing Library, because Enzyme has no adapter for React 18+ and Create React App is deprecated.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
